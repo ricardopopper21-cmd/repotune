@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RepoTune · Repository review</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#183c34"/><path d="M8 19v4m5-12v14m5-17v20m5-14v8m5-12v7" stroke="#bcf58a" stroke-width="2.7" stroke-linecap="round"/></svg>RepoTune</div>
+    <a href="https://github.com/ricardopopper21-cmd/repotune" rel="noreferrer" target="_blank">View source ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <svg class="wave" id="wave" viewBox="0 0 370 160" aria-hidden="true"></svg>
+      <span class="kicker">REPOSITORY CHECKUP</span>
+      <h1>Find the rough edges.</h1>
+      <p>Catch broken references, spot heavy files and get a fix for each finding.</p>
+      <form id="scan">
+        <input id="url" aria-label="Public GitHub repository" required autocomplete="off" placeholder="https://github.com/owner/repo" spellcheck="false">
+        <button class="primary">Scan repo <span>→</span></button>
+      </form>
+      <div class="local">
+        <button id="zip">Open ZIP</button><button id="folder">Pick folder</button><button id="demo">Try demo</button>
+        <input type="file" id="archive" accept=".zip,application/zip" hidden>
+        <input type="file" id="directory" webkitdirectory multiple hidden>
+      </div>
+      <small>Public repos use GitHub directly. ZIPs and folders stay on this device.</small>
+    </section>
+    <div id="status" role="status"></div>
+    <section id="report" hidden aria-labelledby="name">
+      <div class="row heading">
+        <div><div class="kicker" id="kind"></div><h2 id="name"></h2></div>
+        <div class="actions"><button id="patch" hidden>↓ Case fix (.patch)</button><button id="save">↓ Save report</button></div>
+      </div>
+      <div id="stats"></div>
+      <details id="gaps" hidden><summary></summary><ul></ul></details>
+      <div class="row toolbar">
+        <div id="filters"><button data-filter="all" aria-pressed="true">All</button><button data-filter="error" aria-pressed="false">Errors</button><button data-filter="review" aria-pressed="false">Review</button></div>
+        <input type="search" id="query" placeholder="Filter by file or check" aria-label="Filter by file or check">
+      </div>
+      <div id="cards"></div>
+      <button id="more" hidden>Show more</button>
+    </section>
+    <footer>Read-only static checks · Verify suggestions before editing. <a href="https://github.com/ricardopopper21-cmd/repotune#coverage" target="_blank" rel="noreferrer">Coverage &amp; limits ↗</a></footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="inputs.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

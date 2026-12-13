@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RepoTune · Repository review</title>
+  <style>
+*{box-sizing:border-box}
+:root{--ink:#172e29;--green:#175946;--line:#dce1dc;--pale:#f6f7f3;--dim:#586b65}
+body{margin:0 auto;width:min(100% - 36px,980px);font:16px/1.5 system-ui,sans-serif;background:var(--pale);color:var(--ink)}
+header,.brand,.row,.local,form,#filters,.meta{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:82px}
+.brand{font-size:23px;font-weight:780;letter-spacing:-1px;gap:9px}
+a{color:var(--green);font-weight:600;text-underline-offset:3px}
+header a{font-size:14px;text-decoration:none}
+.hero{background:#153e34;color:white;border-radius:22px;padding:34px 40px;position:relative;overflow:hidden;isolation:isolate}
+.wave{position:absolute;right:-12px;top:8%;width:35%;z-index:-1}
+.kicker{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:1.55px;color:var(--green)}
+.hero .kicker{color:#bcf58a}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(35px,5vw,54px);line-height:1.1;letter-spacing:-.052em;margin:10px 0}
+.hero p{color:#dbeae3;max-width:62%}
+form{margin:24px 0 16px;max-width:690px;padding:6px;border-radius:14px;background:white;gap:4px}
+button,input{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:9px;background:white;padding:10px 15px}
+button{font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;min-height:42px}
+button:hover,a:hover{filter:brightness(.93);text-decoration:underline}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid #5997fd;outline-offset:1px}
+form input{border:0;flex:1;color:var(--ink)}
+.primary{background:#bbf687;color:#103c30;font-size:16px;border:0;padding:12px 22px}
+.primary span{padding-left:12px}
+.local{gap:9px;flex-wrap:wrap}
+.local button{color:white;background:#ffffff0b;border-color:#ffffff55;padding:7px 15px}
+#demo{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+small{display:block;color:#cadbd4;margin-top:14px;font-size:13px}
+#status:not(:empty),details{padding:14px;background:#fff0cd;border-radius:10px;margin-top:16px;color:#764302}
+#report{margin:30px 0}
+h2{font-size:26px;letter-spacing:-.9px;overflow-wrap:anywhere}
+.heading{margin-bottom:14px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:15px;padding:18px 0}
+.stat{padding:0 22px;display:grid;gap:2px;color:var(--dim);font-size:13px}
+.stat+.stat{border-left:1px solid var(--line)}
+strong{font-size:24px;letter-spacing:-.8px;color:var(--ink)}
+summary{cursor:pointer}
+.toolbar{margin:22px 0 14px;flex-wrap:wrap}
+#filters{gap:4px}
+#filters button{background:none;border-color:transparent;padding:7px 13px;color:var(--dim)}
+#filters [aria-pressed=true]{background:var(--ink);color:white}
+#query{font-size:14px;max-width:100%}
+article{background:white;border:1px solid var(--line);border-radius:15px;padding:21px 24px;margin-bottom:12px}
+article,details,#status{overflow-wrap:anywhere}
+.meta{font:13px ui-monospace,monospace;color:var(--dim);flex-wrap:wrap;gap:8px}
+.badge{font:700 11px system-ui;letter-spacing:.6px;padding:4px 8px;border-radius:6px;color:#814806;background:#fff0cd}
+.error{color:#a63626;background:#ffe5df}
+h3{font-size:20px;letter-spacing:-.5px;margin:9px 0 2px}
+article p{color:var(--dim)}
+.fix{background:#edf6eb;padding:11px 15px;border-radius:9px;color:#21503c;font-size:15px;margin-top:14px}
+.fix b{margin-right:9px}
+footer{padding:12px 0 36px;font-size:13px;color:var(--dim)}
+@media(max-width:720px){
+  header{height:64px}.hero{padding:24px 18px}.wave{display:none}.hero p{max-width:none}
+  .local{gap:4px}.local button{padding:6px 10px}.hero p{font-size:15px}
+  form{display:grid;padding:6px;margin:18px 0 12px}form input{padding:10px 7px;width:100%}
+  #stats{grid-template-columns:1fr 1fr;row-gap:14px}.stat{padding:0 14px}.stat:nth-child(3){border:0}
+  .toolbar{gap:10px}#query{width:100%;font-size:16px}.heading{flex-wrap:wrap}
+  article{padding:16px}.meta{font-size:12px}h2{font-size:22px}#filters button{padding:6px 10px}
+}
+.actions{display:flex;flex-wrap:wrap;gap:6px}.heading{flex-wrap:wrap}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#183c34"/><path d="M8 19v4m5-12v14m5-17v20m5-14v8m5-12v7" stroke="#bcf58a" stroke-width="2.7" stroke-linecap="round"/></svg>RepoTune</div>
+    <a href="https://github.com/ricardopopper21-cmd/repotune" rel="noreferrer" target="_blank">View source ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <svg class="wave" id="wave" viewBox="0 0 370 160" aria-hidden="true"></svg>
+      <span class="kicker">REPOSITORY CHECKUP</span>
+      <h1>Find the rough edges.</h1>
+      <p>Catch broken references, spot heavy files and get a fix for each finding.</p>
+      <form id="scan">
+        <input id="url" aria-label="Public GitHub repository" required autocomplete="off" placeholder="https://github.com/owner/repo" spellcheck="false">
+        <button class="primary">Scan repo <span>→</span></button>
+      </form>
+      <div class="local">
+        <button id="zip">Open ZIP</button><button id="folder">Pick folder</button><button id="demo">Try demo</button>
+        <input type="file" id="archive" accept=".zip,application/zip" hidden>
+        <input type="file" id="directory" webkitdirectory multiple hidden>
+      </div>
+      <small>Public repos use GitHub directly. ZIPs and folders stay on this device.</small>
+    </section>
+    <div id="status" role="status"></div>
+    <section id="report" hidden aria-labelledby="name">
+      <div class="row heading">
+        <div><div class="kicker" id="kind"></div><h2 id="name"></h2></div>
+        <div class="actions"><button id="patch" hidden>↓ Case fix (.patch)</button><button id="save">↓ Save report</button></div>
+      </div>
+      <div id="stats"></div>
+      <details id="gaps" hidden><summary></summary><ul></ul></details>
+      <div class="row toolbar">
+        <div id="filters"><button data-filter="all" aria-pressed="true">All</button><button data-filter="error" aria-pressed="false">Errors</button><button data-filter="review" aria-pressed="false">Review</button></div>
+        <input type="search" id="query" placeholder="Filter by file or check" aria-label="Filter by file or check">
+      </div>
+      <div id="cards"></div>
+      <button id="more" hidden>Show more</button>
+    </section>
+    <footer>Read-only static checks · Verify suggestions before editing. <a href="https://github.com/ricardopopper21-cmd/repotune#coverage" target="_blank" rel="noreferrer">Coverage &amp; limits ↗</a></footer>
+  </main>
+  <script>
+'use strict';
+// The same read-only analyzer runs in a browser and in Node.
+const RepoTune = (() => {
+  const KiB = 1024, imageBudget = 256 * KiB, fileBudget = 1024 * KiB;
+  const ignored = /(^|\/)(?:\.git|node_modules|\.venv|venv|__pycache__|\.cache|coverage|\.next|\.pytest_cache|vendor)(?:\/|$)|(^|\/)\.env(?:\.|$)/;
+  const readable = /\.(?:html?|css|md|markdown|json|[cm]?[jt]sx?)$/i;
+  const media = /\.(?:png|jpe?g|webp|gif|avif|svg|woff2?|ttf|mp[34]|mov|webm|pdf|wav|zip|ico)$/i;
+  const size = n => n >= KiB * KiB ? (n / KiB / KiB).toFixed(2) + ' MiB' :
+    n >= KiB ? (n / KiB).toFixed(1) + ' KiB' : n + ' B';
+  const skip = path => ignored.test(path);
+  const valid = path => path.length <= 2048 && !/[\\\x00-\x1f\x7f]/.test(path)
+    && !path.split('/').some(s => !s || s === '.' || s === '..');
+  function plan(entries, remote = false) {
+    if (entries.length > 20000) throw Error('Over 20,000 entries. Choose a smaller project folder.');
+    const paths = new Set(), sizes = new Set(), repeats = new Set();
+    let excluded = 0, budget = (remote ? 8 : 48) * 1024 * KiB, requests = remote ? 80 : 20000;
+    const files = entries.filter(f => {
+      if (!valid(f.path) || !Number.isSafeInteger(f.size) || f.size < 0 || paths.has(f.path))
+        throw Error('Invalid or ambiguous file list. Check the names and sizes.');
+      paths.add(f.path);
+      if (skip(f.path)) { excluded++; return false; }
+      if (media.test(f.path) && f.size >= KiB) {
+        if (sizes.has(f.size)) repeats.add(f.size);
+        sizes.add(f.size);
+      }
+      return true;
+    });
+    if (!files.length) throw Error('No reviewable files. Choose a folder with project files.');
+    for (const f of files.sort((a,b) => a.size - b.size)) {
+      f.text = readable.test(f.path);
+      f.compare = media.test(f.path) && f.size >= KiB && repeats.has(f.size);
+      if (!f.text && !f.compare) continue;
+      if (f.size > (f.text ? 2 : 8) * KiB * 1024 || f.size > budget || !requests) {
+        f.omit = 'Read limit reached';
+      } else {
+        f.read = true; budget -= f.size; requests--;
+      }
+    }
+    return {files, excluded};
+  }
+
+  function target(path, ref) {
+    const raw = ref.split(/[?#]/)[0];
+    if (!raw || raw.length>2048 || /^(?:[a-z][\w+.-]*:|\/|\\)|[{}$<>\\]/i.test(raw)) return;
+    let local;
+    try { local = decodeURIComponent(raw); } catch { return; }
+    const parts = path.split('/').slice(0,-1);
+    for (const part of local.split('/')) {
+      if (!part || part === '.') continue;
+      if (part === '..') { if (!parts.length) return; parts.pop(); }
+      else parts.push(part);
+    }
+    return parts.join('/');
+  }
+
+  function analyze({files,excluded = 0}) {
+    const edits = [], issues = [], skipped = [], names = new Set(), folded = new Map(), dup = new Map();
+    files.sort((a,b)=>a.path.localeCompare(b.path));
+    let total = 0, duplicateBytes = 0, checked = 0, overflow = 0;
+    for (const f of files) {
+      total += f.size;
+      const parts = f.path.split('/');
+      while (parts.length) {
+        const name = parts.join('/'), key = name.toLowerCase();
+        if (names.has(name)) break;
+        names.add(name);
+        folded.set(key, folded.has(key) ? null : name);
+        parts.pop();
+      }
+    }
+    const report = (level,rule,path,line,title,evidence,fix) => {
+      const clip = s => s.length>600 ? s.slice(0,597)+'...' : s;
+      if (issues.length < 2000) issues.push({level,rule,path,line,title,evidence:clip(evidence),fix:clip(fix)});
+      else overflow++;
+    };
+    for (const f of files) {
+      const {path,bytes} = f;
+      if (f.omit) skipped.push({path,reason:f.omit});
+      if (f.compare && bytes) {
+        // Use a fingerprint for grouping only. Equality always requires a full comparison.
+        let hash=0;
+        for (const b of bytes) hash=(Math.imul(hash,31)+b)>>>0;
+        const key=f.size+':'+hash;
+        const group = dup.get(key) || [];
+        const first = group.find(other => bytes.every((b,i) => other.bytes[i] === b));
+        if (first) {
+          duplicateBytes += f.size;
+          report('review','duplicate',path,null,'Identical asset',size(f.size)+' matches '+first.path+' byte for byte.',
+            'Point consumers to the same asset. Check packaging and licenses before removing this copy.');
+          continue;
+        }
+        group.push(f); dup.set(key,group);
+      }
+      if (/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(path) && f.size > imageBudget) {
+        report('review','image-budget',path,null,'Image exceeds 256 KiB',size(f.size)+' in the working tree.',
+          'Compare a resized or more compressed export at the largest displayed size. Keep the original if detail suffers or the file is a source asset.');
+      } else if (f.size > fileBudget) {
+        report('review','file-budget',path,null,'File exceeds 1 MiB',size(f.size)+' in the working tree.',
+          'Check whether this is a generated output. Consider building it in CI or attaching it to a release. Keep required inputs.');
+      }
+      if (!f.text || !bytes) continue;
+      let source;
+      try { source = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+      catch { skipped.push({path,reason:'Expected UTF-8'}); continue; }
+      checked++;
+      const starts = [0];
+      for (let i=0; i<source.length; i++) if (source[i]==='\n') starts.push(i+1);
+      function lineAt(index) {
+        let lo=0, hi=starts.length;
+        while (lo+1<hi) { const mid=(lo+hi)>>1; if (starts[mid]<=index) lo=mid; else hi=mid; }
+        return lo+1;
+      }
+      if (/\.json$/i.test(path)) {
+        if (/(^|\/)(tsconfig(?:\..*)?|jsconfig|deno)\.json$|(^|\/)\.vscode\//i.test(path)) {
+          checked--; skipped.push({path,reason:'May use JSON with comments'}); continue;
+        }
+        let data;
+        try { data = JSON.parse(source); }
+        catch (error) {
+          const pos = /position (\d+)/.exec(error.message);
+          const line = pos ? lineAt(+pos[1]) : /line (\d+)/i.exec(error.message)?.[1];
+          const trailing = /,\s*[}\]]/.test(source);
+          report('error','json',path,Number(line)||null,'Invalid strict JSON',
+            trailing ? 'Parsing failed. There may be a trailing comma.' : 'The strict JSON parser rejected this file.',
+            trailing ? 'Remove any comma immediately before a closing bracket or brace and parse again.' :
+            'Check double quotes, commas and matching brackets. If this file allows comments, verify with its own parser.');
+          continue;
+        }
+        if (/(^|\/)package\.json$/.test(path) && typeof data?.scripts?.test === 'string' && data.scripts.test.trim() === 'echo "Error: no test specified" && exit 1')
+          report('review','test-stub',path,lineAt(source.indexOf('"test"')),'Placeholder test command',
+            'npm test is configured to exit with code 1.','Replace the starter command with your test runner and run npm test.');
+        continue;
+      }
+      function reference(value, offset) {
+        const ref = value.trim(), resolved = target(path,ref);
+        if (!resolved || names.has(resolved) || skip(resolved) || /&(?:#\d+|\w+);/.test(ref)) return;
+        const actual = folded.get(resolved.toLowerCase());
+        if (actual) {
+          const base = path.split('/').slice(0,-1), parts = actual.split('/');
+          while (base.length && parts.length && base[0]===parts[0]) {base.shift();parts.shift();}
+          const corrected = (base.length===0 && (ref.startsWith('./') || /\.[cm]?[jt]sx?$/i.test(path)) ? './' : '')+'../'.repeat(base.length)+parts.map(encodeURIComponent).join('/')+ref.slice(ref.split(/[?#]/)[0].length);
+          // Patch only unambiguous single-line references in simple text paths.
+          const line=lineAt(offset), start=starts[line-1], end=starts[line];
+          const before=source.slice(start,end);
+          if (/^[A-Za-z0-9_./-]+$/.test(path) && /^[A-Za-z0-9_./-]+$/.test(ref) &&
+              /^[A-Za-z0-9_./-]+$/.test(corrected) && !before.includes('\r') &&
+              !bytes.slice(0,3).every((b,i)=>b===[239,187,191][i]) &&
+              before.length<400 && before.endsWith('\n') &&
+              (before.includes('"'+ref+'"') || before.includes("'"+ref+"'") || before.includes('('+ref+')')) &&
+              before.split(ref).length===2 && edits.length<200) {
+            edits.push({path,line,before,after:before.replace(ref,corrected),source,starts});
+          }
+          report('review','link-case',path,lineAt(offset),'Letter case differs',ref+' resolves to '+actual+' only on case-insensitive systems.',
+            'Use '+corrected+' and verify the link on Linux.');
+        } else if (/\.[a-z0-9]{1,12}$/i.test(resolved)) {
+          report('review','missing-link',path,lineAt(offset),'Local target missing',ref+' points to '+resolved+', which was not found.',
+            'Check the relative path and filename. If a build generates the file, verify the built output before changing this link.');
+        }
+      }
+      const blank = m => ' '.repeat(m.length);
+      function css(body,base) {
+        for (const match of body.replace(/\/\*[\s\S]*?\*\//g,blank).matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^'"\s)]+))\s*\)/gi))
+          reference(match[1]||match[2]||match[3],base+match.index);
+      }
+      if (/\.css$/i.test(path)) { css(source,0); continue; }
+      if (/\.[cm]?[jt]sx?$/i.test(path)) {
+        // Only direct, relative file imports. Leave bundler aliases and extension inference alone.
+        const clean = source.replace(/\/\*[\s\S]*?\*\//g,blank);
+        for (const m of clean.matchAll(/^[ \t]*(?:import|export)\s+(?:[^'"\n;]*?\bfrom\s*)?["'](\.{1,2}\/[^"'\n]+)["']/gm)) {
+          const ref=m[1], resolved=target(path,ref);
+          if (!resolved || !/\.[cm]?[jt]sx?$/i.test(resolved)) continue;
+          if (/\.[cm]?tsx?$/i.test(path) && /\.([cm]?)jsx?$/i.test(resolved) &&
+              ['ts','tsx'].some(ext=>names.has(resolved.replace(/jsx?$/i,ext)))) continue;
+          reference(ref,m.index);
+        }
+        continue;
+      }
+      const md = /\.m(?:d|arkdown)$/i.test(path);
+      let body = source.replace(/<!--[\s\S]*?-->/g,blank);
+      if (md) {
+        body = body.replace(/^ {0,3}(\x60{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm,blank)
+          .replace(/\x60[^\x60\n]*\x60/g,blank);
+        for (const m of body.matchAll(/\]\((?:<([^>\n]+)>|([^\s)]+))(?:\s+"[^"\n]*")?\)/g))
+          reference(m[1]||m[2],m.index);
+      }
+      const hasBase = /<base\s/i.test(body);
+      let inHead = false;
+      for (const m of body.matchAll(/<(script|style)\b([^>]*?)>[\s\S]*?<\/\1\s*>|<(\/?head|body|img|a|link|source|video|audio|iframe)\b([^>]*)>/gi)) {
+        const tag = (m[1]||m[3]).toLowerCase(), attrs = m[2]??m[4], line=lineAt(m.index);
+        if (tag==='head') inHead=true;
+        if (tag==='/head'||tag==='body') inHead=false;
+        if (tag==='style' && !hasBase) css(m[0],m.index);
+        const attr = Object.create(null);
+        for (const a of attrs.matchAll(/\s+([:\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))
+          attr[a[1].toLowerCase()] = a[2]??a[3]??a[4]??'';
+        const ref = attr.src || attr.href;
+        if (!hasBase && ref) reference(ref,m.index);
+        if (tag==='script' && inHead && attr.src && !('async' in attr || 'defer' in attr || 'nomodule' in attr)
+          && (!attr.type || /^(application|text)\/javascript$/i.test(attr.type)))
+          report('review','blocking-script',path,line,'Script can block page rendering',attr.src+' runs during HTML parsing.',
+            'Try defer if the script can wait for parsing. Test execution order and any inline code that depends on it.');
+        if (tag==='img' && !md && attr.src && (!attr.height || !attr.width))
+          report('review','dimensions',path,line,'Image may shift layout',attr.src+' lacks a width or height attribute.',
+            'Set width and height to the intrinsic dimensions. Skip this if CSS already reserves the right aspect ratio.');
+      }
+    }
+    issues.sort((a,b) => (a.level!==b.level ? (a.level==='error'?-1:1) :
+      a.path.localeCompare(b.path) || (a.line||0)-(b.line||0)));
+    return {files:files.length,total,checked,excluded,skipped,duplicateBytes,overflow,issues,patch:patchFor(edits)};
+  }
+  function patchFor(edits) {
+    const groups=new Map();
+    for(const edit of edits) {
+      if(!groups.has(edit.path)) groups.set(edit.path,[]);
+      groups.get(edit.path).push(edit);
+    }
+    let patch='';
+    for(const [path,changes] of groups) {
+      // Keep at most one edit per file. A reviewer can rescan after applying.
+      if(changes.length!==1) continue;
+      const {line,before,after,source,starts}=changes[0];
+      const first=Math.max(1,line-3), last=Math.min(starts.length-1,line+3);
+      if(last===first || (last===starts.length-1 && !source.endsWith('\n'))) continue;
+      const context=(a,b)=>source.slice(starts[a-1],starts[b]).split('\n').slice(0,-1).map(l=>' '+l+'\n').join('');
+      const pre=context(first,line-1), post=context(line+1,last);
+      if(pre.length+post.length>2000) continue;
+      const span=first+','+(last-first+1);
+      patch+='diff --git a/'+path+' b/'+path+'\n--- a/'+path+'\n+++ b/'+path+'\n@@ -'+span+' +'+span+' @@\n'+pre+'-'+before+'+'+after+post;
+    }
+    return patch;
+  }
+  function markdown(r, list = r.issues) {
+    const escape = s => String(s).replace(/[\r\n]/g,' ').replace(/[\\\x60*_{}\[\]()<>!#|&]/g,'\\$&');
+    return ['# RepoTune review','',r.files+' files · '+size(r.total)+' · '+r.checked+' text files parsed · '+
+      size(r.duplicateBytes)+' in duplicate copies', '',
+      list.length+' findings shown · '+r.excluded+' excluded · '+r.skipped.length+' skipped · '+r.overflow+' over limit','',
+      ...list.flatMap(i=>['## '+i.level.toUpperCase()+' · '+i.title,'',escape(i.path)+(i.line?' L'+i.line:'')+' · '+i.rule,
+        '',escape(i.evidence),'', '**Suggested fix**  ',escape(i.fix),'']),
+      ...r.skipped.map(s=>'- Skipped '+escape(s.path)+' ('+escape(s.reason)+')'),
+      '', 'Static checks only. Verify each recommendation before editing.',''].join('\n');
+  }
+  return {skip,plan,analyze,size,markdown,valid};
+})();
+if (typeof module !== 'undefined') module.exports = RepoTune;
+</script>
+  <script>
+'use strict';
+const Inputs = (() => {
+  const engine = typeof module !== 'undefined' ? require('./engine.js') : RepoTune;
+  const maxZip = 64 * 1024 * 1024;
+  async function bounded(stream, limit) {
+    if (!stream) throw Error('Empty response');
+    const reader = stream.getReader(), chunks = [];
+    let n=0;
+    for (;;) {
+      const {done,value}=await reader.read();
+      if (done) break;
+      n+=value.length;
+      if (n>limit) { await reader.cancel(); throw Error('Read limit exceeded'); }
+      chunks.push(value);
+    }
+    const result = new Uint8Array(n);
+    let at=0;
+    for (const chunk of chunks) {result.set(chunk,at);at+=chunk.length;}
+    return result;
+  }
+  async function scan(entries,remote=false,progress=()=>{}) {
+    const plan = engine.plan(entries,remote), queue = plan.files.filter(f=>f.read);
+    let done=0;
+    const total=queue.length;
+    async function worker() {
+      while (queue.length) {
+        const f=queue.pop();
+        try {
+          const content=await f.load();
+          if (content.length!==f.size) throw Error('Size changed');
+          f.bytes=content;
+        } catch { f.omit='Could not read or verify file'; }
+        progress(++done,total);
+      }
+    }
+    await Promise.all(Array.from({length:4},worker));
+    return engine.analyze(plan);
+  }
+  function stripRoot(entries) {
+    const root=entries[0]?.path.split('/')[0]+'/';
+    if (entries.length && entries.every(e=>e.path.startsWith(root)))
+      for (const f of entries) f.path=f.path.slice(root.length);
+    return entries;
+  }
+  const table = Uint32Array.from({length:256},(_,c)=>{
+    for (let k=0;k<8;k++) c=(c&1)?0xedb88320^(c>>>1):c>>>1;
+    return c;
+  });
+  function checksum(bytes) {
+    let c=0xffffffff;
+    for (const b of bytes) c=table[(c^b)&255]^(c>>>8);
+    return (c^0xffffffff)>>>0;
+  }
+  function zip(bytes) {
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
+    const fail=()=>{throw Error('Choose a standard, single-volume UTF-8 ZIP under 64 MiB.');};
+    if (bytes.length>maxZip) fail();
+    let end=bytes.length-22;
+    while (end>=Math.max(0,bytes.length-65557) && (u32(end)!==0x06054b50 || end+22+u16(end+20)!==bytes.length)) end--;
+    if (end<Math.max(0,bytes.length-65557) || u32(end+4) || u16(end+8)!==u16(end+10)) fail();
+    let p=u32(end+16);
+    const count=u16(end+10), entries=[];
+    if (count>20000 || p+u32(end+12)!==end) fail();
+    for(let i=0;i<count;i++) {
+      if (p+46>end || u32(p)!==0x02014b50) fail();
+      const flags=u16(p+8), method=u16(p+10), crc=u32(p+16), len=u32(p+20), size=u32(p+24);
+      const n=u16(p+28), off=u32(p+42), mode=u16(p+40)&0xf000;
+      const path=new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(p+46,p+46+n));
+      p+=46+n+u16(p+30)+u16(p+32);
+      if (p>end || off+30>end || flags&1 || ![0,8].includes(method) || size===0xffffffff) fail();
+      if (path.endsWith('/') || mode===0xa000) continue;
+      if (!engine.valid(path) || u32(off)!==0x04034b50) fail();
+      const start=off+30+u16(off+26)+u16(off+28);
+      if (start+len>u32(end+16)) fail();
+      entries.push({path,size,load:async()=>{
+        const data=bytes.subarray(start,start+len);
+        const result=method===0 ? data : await bounded(new Blob([data]).stream()
+          .pipeThrough(new DecompressionStream('deflate-raw')),size);
+        if (result.length!==size || checksum(result)!==crc) fail();
+        return result;
+      }});
+    }
+    if (p!==end) fail();
+    return stripRoot(entries);
+  }
+  function repoId(value) {
+    const match=/^(?:https:\/\/github\.com\/)?([a-z0-9][a-z0-9-]{0,38})\/([a-z0-9_.-]{1,100})\/?$/i.exec(value.trim());
+    if (!match || /^\.+$/.test(match[2])) throw Error('Enter a public GitHub URL or owner/repository.');
+    return match[1]+'/'+match[2];
+  }
+  async function github(value,progress) {
+    const id=repoId(value);
+    const request=async(url,limit)=>{
+      const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+      if (!res.ok) throw Error('GitHub returned '+res.status+'. Check the public repo name or use a ZIP.');
+      return bounded(res.body,limit);
+    };
+    const json=async path=>JSON.parse(new TextDecoder().decode(await request('https://api.github.com/repos/'+id+path,10*1024*1024)));
+    const {sha}=await json('/commits/HEAD?per_page=1');
+    if (!/^[\da-f]{40}$/i.test(sha)) throw Error('No default commit. Use a ZIP.');
+    const tree=await json('/git/trees/'+sha+'?recursive=1');
+    if (tree.truncated) throw Error('GitHub returned a partial tree. Choose a smaller local folder.');
+    const entries=tree.tree.filter(e=>e.type==='blob' && e.mode!=='120000').map(({path,size})=>({
+      path,size,load:()=>request('https://raw.githubusercontent.com/'+id+'/'+sha+'/'+path.split('/').map(encodeURIComponent).join('/'),size)
+    }));
+    return {id,sha,result:await scan(entries,true,progress)};
+  }
+  return {scan,zip,maxZip,stripRoot,github,repoId};
+})();
+if (typeof module !== 'undefined') module.exports = Inputs;
+</script>
+  <script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const element=(tag,content,cls)=>{
+  const el=document.createElement(tag);
+  if(content!=null) el.textContent=content;
+  if(cls) el.className=cls;
+  return el;
+};
+for(let i=0;i<46;i++){
+  const bar=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const height=4+Math.pow(Math.sin(i*.22),2)*(32+29*Math.cos(i*.38))+i*.62;
+  bar.setAttribute('d','M'+(i*8+3)+' '+(80-height*.85)+'v'+(height*1.7));
+  bar.setAttribute('stroke','#bcf58a');
+  bar.setAttribute('stroke-width',4);
+  bar.setAttribute('stroke-linecap','round');
+  bar.setAttribute('opacity',Math.min(.85,i/32));
+  byId('wave').append(bar);
+}
+let current,filter='all',limit=30,sourceUrl,busy=false;
+const tabs=[...document.querySelectorAll('[data-filter]')];
+function display(){
+  const q=byId('query').value.trim().toLowerCase();
+  const matches=current.issues.filter(i=>(filter==='all'||i.level===filter)&&
+    [i.path,i.title,i.rule,i.evidence,i.fix].join(' ').toLowerCase().includes(q));
+  for (const tab of tabs) {
+    const key=tab.dataset.filter;
+    tab.setAttribute('aria-pressed',String(key===filter));
+    tab.textContent=({all:'All',error:'Errors',review:'Review'})[key]+' '+current.issues.filter(i=>key==='all'||i.level===key).length;
+  }
+  const cards=byId('cards');
+  cards.replaceChildren();
+  if(!matches.length) cards.append(element('article',current.issues.length?'No matches. Try a different filter.':'No findings in the checks completed. See coverage and limits below.'));
+  for(const item of matches.slice(0,limit)){
+    const card=element('article'), meta=element('div',null,'meta');
+    const location=item.path+(item.line?' · L'+item.line:'');
+    const path=element(sourceUrl?'a':'span',location);
+    if(sourceUrl) {
+      path.href=sourceUrl+item.path.split('/').map(encodeURIComponent).join('/')+(item.line?'#L'+item.line:'');
+      path.target='_blank'; path.rel='noreferrer';
+    }
+    meta.append(element('span',item.level.toUpperCase(),'badge '+item.level),path);
+    const fix=element('div',null,'fix');
+    fix.append(element('b','Try this'),item.fix);
+    card.append(meta,element('h3',item.title),element('p',item.evidence),fix);
+    cards.append(card);
+  }
+  byId('more').hidden=matches.length<=limit;
+}
+function show(data,title,kind,url){
+  current=data; sourceUrl=url; filter='all'; limit=30;
+  byId('query').value='';
+  byId('name').textContent=title;
+  byId('kind').textContent=kind;
+  const stats=byId('stats');stats.replaceChildren();
+  for(const [number,label] of [[data.files,'Files inventoried'],[data.checked,'Text files parsed'],
+    [RepoTune.size(data.total),'Total size'],[RepoTune.size(data.duplicateBytes),'Duplicate copies']]){
+    const stat=element('div',null,'stat');
+    stat.append(element('strong',number),label); stats.append(stat);
+  }
+  const gaps=byId('gaps');
+  gaps.hidden=!(data.skipped.length||data.overflow||data.excluded);
+  gaps.querySelector('summary').textContent=data.skipped.length+' skipped reads · '+data.excluded+' excluded files · '+data.overflow+' findings over limit';
+  const ul=gaps.querySelector('ul');ul.replaceChildren();
+  if(data.excluded) ul.append(element('li','Dependencies, caches, Git metadata and .env files are excluded.'));
+  for(const s of data.skipped.slice(0,50)) ul.append(element('li',s.path+' — '+s.reason));
+  if(data.skipped.length>50) ul.append(element('li','Save the report for the full list.'));
+  byId('patch').hidden=!data.patch;
+  byId('report').hidden=false;
+  display();
+}
+const progress=(n,total)=>{byId('status').textContent='Checking files… '+n+' / '+total;};
+async function run(action){
+  if(busy) return;
+  busy=true;
+  const buttons=document.querySelectorAll('.hero button');
+  buttons.forEach(b=>b.disabled=true);
+  byId('status').textContent='Reading file list…';
+  byId('report').hidden=true;
+  try {
+    await action();
+    byId('status').textContent='';
+    byId('report').scrollIntoView({block:'start'});
+  } catch(e) {
+    byId('status').textContent='Scan stopped. '+e.message+' You can also try a smaller folder or ZIP.';
+  } finally {busy=false;buttons.forEach(b=>b.disabled=false);}
+}
+async function demo(){
+  const files={
+    'config.json':'{\n  "port": 3000,\n}',
+    'index.html':'<head>\n<script src="app.js"></scr'+'ipt>\n</head>\n<body>\n<img src="Logo.png">\n</body>\n',
+    'app.js':'import init from "./setup.js";',
+    'logo.png':new Uint8Array(24576).fill(17),
+    'old/logo.png':new Uint8Array(24576).fill(17)
+  };
+  const entries=Object.entries(files).map(([path,value])=>{
+    const bytes=typeof value==='string'?new TextEncoder().encode(value):value;
+    return {path,size:bytes.length,load:()=>bytes};
+  });
+  show(await Inputs.scan(entries),'tiny-store','SAMPLE REPORT · DEMO FILES');
+}
+byId('scan').onsubmit=e=>{
+  e.preventDefault();
+  run(async()=>{
+    const {id,sha,result}=await Inputs.github(byId('url').value,progress);
+    show(result,id,'PUBLIC GITHUB · '+sha.slice(0,7),'https://github.com/'+id+'/blob/'+sha+'/');
+  });
+};
+byId('zip').onclick=()=>byId('archive').click();
+byId('archive').onchange=e=>{
+  const file=e.target.files[0]; e.target.value='';
+  if(file) run(async()=>{
+    if(file.size>Inputs.maxZip) throw Error('ZIPs must be at most 64 MiB.');
+    const entries=Inputs.zip(new Uint8Array(await file.arrayBuffer()));
+    show(await Inputs.scan(entries,false,progress),file.name,'LOCAL ZIP');
+  });
+};
+byId('folder').onclick=()=>byId('directory').click();
+byId('directory').onchange=e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if(files.length) run(async()=>{
+    const entries=Inputs.stripRoot(files.map(f=>({path:f.webkitRelativePath||f.name,size:f.size,load:async()=>new Uint8Array(await f.arrayBuffer())})));
+    show(await Inputs.scan(entries,false,progress),files[0].webkitRelativePath.split('/')[0]||'Folder','LOCAL FOLDER');
+  });
+};
+byId('demo').onclick=()=>run(demo);
+tabs.forEach(t=>t.onclick=()=>{filter=t.dataset.filter;limit=30;display();});
+byId('query').oninput=()=>{limit=30;display();};
+byId('more').onclick=()=>{limit+=30;display();};
+function download(name,data){
+  const link=element('a');
+  link.href=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));
+  link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+byId('save').onclick=()=>download('repotune-report.md',RepoTune.markdown(current));
+byId('patch').onclick=()=>download('repotune.patch',current.patch);
+demo();
+</script>
+</body>
+</html>
