@@ -1,0 +1,30 @@
+name: RepoTune
+description: Review static files and assets and write suggested fixes to the job summary.
+inputs:
+  path:
+    description: Folder or ZIP to scan in the checked-out project
+    required: false
+    default: '.'
+  fail-on:
+    description: Choose error, review or never
+    required: false
+    default: 'error'
+runs:
+  using: composite
+  steps:
+    - name: Review files with RepoTune
+      shell: bash
+      env:
+        REVIEW_PATH: ${{ inputs.path }}
+        REVIEW_THRESHOLD: ${{ inputs.fail-on }}
+      run: |
+        report="$(mktemp)"
+        trap 'rm -f "$report"' EXIT
+        status=0
+        node "$GITHUB_ACTION_PATH/cli.js" "$REVIEW_PATH" --markdown --fail-on "$REVIEW_THRESHOLD" > "$report" || status=$?
+        if [[ $(wc -c < "$report") -gt 1000000 ]]; then
+          echo 'RepoTune report exceeds the job summary limit. Scan a smaller folder or use the CLI.' >> "$GITHUB_STEP_SUMMARY"
+          exit 2
+        fi
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        exit "$status"

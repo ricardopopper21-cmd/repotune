@@ -15,7 +15,10 @@ jobs:
           node-version: '22'
       - run: node --test tests/engine.test.js
       - run: node build.js && git diff --exit-code -- dist/RepoTune.html
-      - run: node cli.js . --fail-on review
+      - name: Review RepoTune using the local action
+        uses: ./
+        with:
+          fail-on: review
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

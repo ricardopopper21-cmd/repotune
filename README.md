@@ -1,10 +1,12 @@
 # RepoTune
 
-**Find broken references, duplicate assets and slow page loads before you ship.** Get a file, a line where possible, and a suggested fix for every finding.
+**Find broken references, duplicate assets and scripts that can delay rendering.** Get a file, a line where possible, and a suggested fix for every finding.
 
 [**Download RepoTune.html**](https://github.com/ricardopopper21-cmd/repotune/raw/refs/heads/main/dist/RepoTune.html) · [Browse the source](index.html) · [Report a false positive](https://github.com/ricardopopper21-cmd/repotune/issues/new)
 
 Open the downloaded file in a modern browser. Start with **Try demo**, paste a public GitHub URL, or choose a ZIP or folder. Local scans run on your device. You can save the full report as Markdown and share it with a maintainer.
+
+![RepoTune scanning a demo store and suggesting a JSON fix](docs/preview.png)
 
 ## A quick example
 
@@ -38,6 +40,31 @@ node cli.js ../my-project
 ```
 
 Exit codes work in CI. The default `--fail-on error` returns 1 for invalid strict JSON. Use `--fail-on review` for any finding or `--fail-on never` for advisory runs. A completed scan below the chosen threshold returns 0. Bad inputs, unexpected read failures and report limits return 2. Known JSON-with-comments exclusions are informational.
+
+## Check every pull request
+
+Save this as `.github/workflows/repotune.yml` in the project you want to review. The job summary lists suggested fixes. The action reads your checkout and needs no write permission. This example follows the latest version on `main`. For reproducible builds, pin the action to a reviewed commit SHA.
+
+```yaml
+name: RepoTune review
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+      - uses: ricardopopper21-cmd/repotune@main
+        with:
+          path: '.'
+          fail-on: error
+```
 
 ## Coverage
 
