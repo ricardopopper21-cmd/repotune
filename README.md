@@ -1,12 +1,44 @@
-# RepoTune
+# RepoTune Static Review
 
-**Find broken references, duplicate assets and scripts that can delay rendering.** Get a file, a line where possible, and a suggested fix for every finding.
+Find broken links, mismatched import paths, duplicate assets and invalid JSON before you merge. RepoTune checks the files in your checkout and puts the evidence and suggested fixes in the **GitHub Actions job summary**.
 
-[**Download RepoTune.html**](https://github.com/ricardopopper21-cmd/repotune/raw/refs/heads/main/dist/RepoTune.html) · [Browse the source](index.html) · [Report a false positive](https://github.com/ricardopopper21-cmd/repotune/issues/new)
+[View test runs](https://github.com/ricardopopper21-cmd/repotune/actions/workflows/test.yml) · [Report a false positive](https://github.com/ricardopopper21-cmd/repotune/issues/new) · [MIT license](https://github.com/ricardopopper21-cmd/repotune/blob/main/LICENSE)
 
-Open the downloaded file in a modern browser. Start with **Try demo**, paste a public GitHub URL, or choose a ZIP or folder. Local scans run on your device. You can save the full report as Markdown and share it with a maintainer.
+## Check every pull request
 
-![RepoTune scanning a demo store and suggesting a JSON fix](docs/preview.png)
+Save this workflow as `.github/workflows/repotune.yml`. It runs on Ubuntu with Bash and Node.js 22. The action needs only read access to repository contents. It scans the checked-out tree, including unchanged files, without installing your project or running its code.
+
+```yaml
+name: RepoTune review
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+      - uses: ricardopopper21-cmd/repotune@main
+        with:
+          path: '.'
+          fail-on: error
+```
+
+Open the **Actions** tab, choose the workflow run and scroll to the summary. RepoTune leaves the files untouched. The example uses the current default branch. For repeatable builds, replace `@main` with a reviewed full commit SHA.
+
+### Inputs
+
+| Input | Default | What it controls |
+| --- | --- | --- |
+| `path` | `.` | Folder or ZIP relative to the checkout root. Set it to `apps/web` to check one project. |
+| `fail-on` | `error` | Use `error` for invalid strict JSON, `review` for any finding, or `never` for advisory reviews. |
+
+A failed scan still fails the step in advisory mode. Check the summary for skipped reads. The action writes its report to the job summary and does not post pull request comments or require API keys.
 
 ## A quick example
 
@@ -17,6 +49,12 @@ Your app imports `./Mod.js`. The file on disk is `mod.js`. It works on your lapt
 | `app.js` line 2 | Filename capitalization differs | Change the import to `./mod.js` |
 | `index.html` line 7 | A script runs while the page is still parsing | Try `defer` and test the order of dependent scripts |
 | `old/logo.png` | 24 KiB identical to `logo.png` | Reuse the original after checking references and packaging |
+
+## Reproduce findings locally
+
+[Download the standalone browser tool](https://github.com/ricardopopper21-cmd/repotune/raw/refs/heads/main/dist/RepoTune.html) and open it in a modern browser. Choose **Try demo**, paste a public GitHub URL, or open a ZIP or folder. Local scans run on your device. Save the Markdown report to share it with a maintainer.
+
+![RepoTune scanning a demo store and suggesting a JSON fix](https://raw.githubusercontent.com/ricardopopper21-cmd/repotune/main/docs/preview.png)
 
 The **Case fix** button appears when RepoTune can prepare a patch for a simple filename mismatch. It never writes to the project. Read the patch before applying it, then run your tests and scan again.
 
@@ -41,31 +79,6 @@ node cli.js ../my-project
 
 Exit codes work in CI. The default `--fail-on error` returns 1 for invalid strict JSON. Use `--fail-on review` for any finding or `--fail-on never` for advisory runs. A completed scan below the chosen threshold returns 0. Bad inputs, unexpected read failures and report limits return 2. Known JSON-with-comments exclusions are informational.
 
-## Check every pull request
-
-Save this as `.github/workflows/repotune.yml` in the project you want to review. The job summary lists suggested fixes. The action reads your checkout and needs no write permission. This example follows the latest version on `main`. For reproducible builds, pin the action to a reviewed commit SHA.
-
-```yaml
-name: RepoTune review
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  review:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-      - uses: ricardopopper21-cmd/repotune@main
-        with:
-          path: '.'
-          fail-on: error
-```
-
 ## Coverage
 
 | Check | What gets reviewed |
@@ -80,15 +93,13 @@ jobs:
 
 The scanner reads text and metadata without executing project code. It uses patterns for references and markup. It can miss dynamic imports, aliases, complex markup and extensionless routes. It skips common JSON-with-comments configs. It does not profile runtime performance or test application logic.
 
-- GitHub scans use the public default branch at one commit. Requests go to GitHub and its raw content host. If rate limited, use a local ZIP.
-- The CLI walks the working folder, including untracked files. Common caches, dependencies, Git metadata and environment files are excluded. Review reports and patch context before sharing.
+- Browser scans by GitHub URL use the public default branch at one commit. Requests go to GitHub and its raw content host. If rate limited, use a local ZIP.
+- The action and CLI walk the working folder, including untracked files. Common caches, dependencies, Git metadata and environment files are excluded. Review reports and patch context before sharing.
 - Limits are 20,000 entries, 64 MiB per standard ZIP, 2 MiB per text file and 48 MiB of selected local file data. GitHub reads up to 80 files and 8 MiB of content. Reports show skipped reads and cap findings at 2,000.
 - Patches cover simple, unambiguous single-line references in LF text with nearby context. Complex paths and multiple eligible edits in one file are left for manual review.
 
 ## Contributing
 
-Run `node --test tests/engine.test.js`, rebuild with `node build.js`, then run `node cli.js . --fail-on review`. Commit the updated standalone HTML alongside source changes. The browser test uses Playwright and Chromium. See the [test workflow](.github/workflows/test.yml).
+Run `node --test tests/engine.test.js`, rebuild with `node build.js`, then run `node cli.js . --fail-on review`. Commit the updated standalone HTML alongside source changes. The browser test uses Playwright and Chromium. See the [test workflow](https://github.com/ricardopopper21-cmd/repotune/blob/main/.github/workflows/test.yml).
 
 For a new rule, include a tiny failing example, a clean example and a fix the reader can try. For a false positive, share a minimal public example and the rule name.
-
-[MIT license](LICENSE)

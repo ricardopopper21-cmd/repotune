@@ -1,12 +1,16 @@
-name: RepoTune
-description: Review static files and assets and write suggested fixes to the job summary.
+name: RepoTune Static Review
+description: Find broken links, duplicate assets and invalid JSON in pull requests with suggested fixes in the job summary.
+author: ricardopopper21-cmd
+branding:
+  icon: activity
+  color: green
 inputs:
   path:
-    description: Folder or ZIP to scan in the checked-out project
+    description: Folder or ZIP to scan, relative to the checkout root.
     required: false
     default: '.'
   fail-on:
-    description: Choose error, review or never
+    description: Fail on invalid JSON (error), any finding (review), or only scan failures (never).
     required: false
     default: 'error'
 runs:

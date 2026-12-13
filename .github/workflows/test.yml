@@ -19,6 +19,21 @@ jobs:
         uses: ./
         with:
           fail-on: review
+      - name: Create a sample checkout with a broken link
+        run: |
+          mkdir -p review-example
+          echo '[Install](absent.md)' > review-example/README.md
+      - name: Confirm advisory mode accepts a finding
+        uses: ./
+        with:
+          path: review-example
+          fail-on: never
+      - name: Check the strict exit code and report
+        run: |
+          status=0
+          node cli.js review-example --markdown --fail-on review > "$RUNNER_TEMP/strict.md" || status=$?
+          test "$status" = 1
+          grep -F 'absent.md' "$RUNNER_TEMP/strict.md"
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
